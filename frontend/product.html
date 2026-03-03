@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes do Manto | E-commerce Fanáticos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .cor-tema { background-color: #E32626; }
+        /* Esconde as setinhas numéricas do input de número */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    </style>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-50 font-sans">
+
+    <div class="bg-blue-600 text-white text-xs md:text-sm font-black py-2 px-4 flex flex-wrap justify-center items-center gap-2 md:gap-6 uppercase tracking-wider text-center">
+        <span>🛡️ 7 dias de garantia para troca ou devolução</span>
+    </div>
+
+    <header class="cor-tema text-white py-5 px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+        <a href="index.html" class="text-3xl font-black italic border-2 border-white p-2 hover:bg-white hover:text-red-600 transition tracking-tighter">
+            FANÁTICOS FC
+        </a>
+        <div class="w-full md:w-1/2 relative text-black">
+            <input type="text" id="searchInput" placeholder="Pesquisar Produtos..." class="w-full py-3 px-4 rounded-md outline-none font-semibold">
+            <button onclick="buscarNoTopo()" class="absolute right-3 top-3 font-bold text-gray-500 hover:text-red-600 transition">🔍</button>
+        </div>
+        <div class="flex items-center gap-6">
+            <div id="userMenu" class="text-sm text-right hidden md:block"></div>
+            <a href="cart.html" class="relative text-3xl hover:scale-110 transition">
+                🛒 <span id="cartCount" class="carrinho-pulsante absolute -top-2 -right-3 bg-yellow-400 text-black text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center shadow">0</span>
+            </a>
+        </div>
+    </header>
+
+    <nav class="bg-black text-gray-100 text-xs font-black flex justify-center flex-wrap gap-x-6 gap-y-0 px-4 uppercase shadow-xl relative z-50">
+        <a href="search.html?cat=Brasileirão" class="link-animado hover:text-yellow-400 transition py-4 block">Brasileirão</a>
+        <a href="search.html?cat=Internacionais" class="link-animado hover:text-yellow-400 transition py-4 block">Internacionais</a>
+        <a href="search.html?cat=Seleções" class="link-animado hover:text-yellow-400 transition py-4 block">Seleções</a>
+        <a href="search.html?cat=Lançamentos" class="link-animado hover:text-yellow-400 transition py-4 block">Lançamentos</a>
+        <a href="search.html?cat=Retrô" class="link-animado hover:text-yellow-400 transition py-4 block">Retrô</a>
+    </nav>
+
+    <main class="max-w-6xl mx-auto mt-10 mb-20 px-4">
+        
+        <div class="flex flex-col lg:flex-row gap-12 bg-white p-6 md:p-10 rounded-lg shadow-sm border border-gray-100" id="productContainer">
+            <p class="text-center w-full text-gray-500 font-bold text-xl py-20">Carregando os detalhes do manto...</p>
+        </div>
+
+    </main>
+
+    <script>
+        let produtoAtual = null;
+        let tamanhoSelecionado = '';
+        let querPersonalizar = false;
+
+        // Funções de Autenticação e Carrinho (Inalteradas)
+        function verificarLogin() {
+            const nomeUser = localStorage.getItem('nomeFanaticos');
+            const menu = document.getElementById('userMenu');
+            if (nomeUser) {
+                menu.innerHTML = `<p class="text-gray-100">Olá, <span class="font-bold text-yellow-300">${nomeUser}</span>!</p>
+                                  <button onclick="fazerLogout()" class="font-bold cursor-pointer hover:underline text-white">Sair da conta</button>`;
+            } else {
+                menu.innerHTML = `<div class="flex items-center gap-2">
+                                    <span class="text-2xl">👤</span>
+                                    <div class="text-left">
+                                        <a href="login.html" class="block hover:text-gray-200 transition font-bold leading-tight">Entrar</a>
+                                        <a href="login.html" class="text-xs text-gray-300 hover:underline leading-tight">Ou cadastre-se</a>
+                                    </div>
+                                  </div>`;
+            }
+        }
+
+        function fazerLogout() {
+            localStorage.removeItem('tokenFanaticos');
+            localStorage.removeItem('nomeFanaticos');
+            window.location.reload();
+        }
+
+        function buscarNoTopo() {
+            const query = document.getElementById('searchInput').value.trim();
+            if(query) window.location.href = `search.html?query=${encodeURIComponent(query)}`;
+        }
+
+        async function atualizarContadorCarrinho() {
+            const token = localStorage.getItem('tokenFanaticos');
+            if (token) {
+                try {
+                    const resposta = await fetch('http://localhost:3000/cart', { headers: { 'Authorization': `Bearer ${token}` } });
+                    if (resposta.ok) {
+                        const dados = await resposta.json();
+                        const totalItens = dados.items.reduce((total, item) => total + item.qty, 0);
+                        document.getElementById('cartCount').innerText = totalItens;
+                    }
+                } catch (e) {}
+            }
+        }
+
+        // ========================================================
+        // A MÁGICA DA PÁGINA DE VENDAS
+        // ========================================================
+        async function carregarProduto() {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+
+            if (!id) {
+                document.getElementById('productContainer').innerHTML = '<p class="text-red-500 font-bold w-full text-center">Produto não encontrado.</p>';
+                return;
+            }
+
+            try {
+                const resposta = await fetch(`http://localhost:3000/product/${id}`);
+                produtoAtual = await resposta.json();
+
+                if (resposta.status === 404) {
+                    document.getElementById('productContainer').innerHTML = '<p class="text-red-500 font-bold w-full text-center">Produto não encontrado no banco de dados.</p>';
+                    return;
+                }
+
+                // Cálculo de preço falso "De / Por" e Parcelas
+                const precoPix = produtoAtual.price;
+                const precoFalso = precoPix * 1.55; // Cria um preço antigo mais caro
+                const parcela = precoPix / 12;
+
+                // Desenha a página inteira igual à imagem
+                document.getElementById('productContainer').innerHTML = `
+                    
+                    <div class="w-full lg:w-1/2 flex flex-col">
+                        <div class="relative bg-gray-100 rounded-t-lg overflow-hidden border border-gray-200 flex justify-center items-center group">
+                            <span class="absolute top-4 right-4 bg-black text-white text-sm font-bold px-2 py-1 z-10">-35%</span>
+                            
+                            <button class="absolute left-4 w-10 h-10 bg-white rounded-full flex items-center justify-center font-bold text-xl shadow hover:bg-gray-200 transition z-10 hidden md:flex group-hover:flex">‹</button>
+                            <button class="absolute right-4 w-10 h-10 bg-white rounded-full flex items-center justify-center font-bold text-xl shadow hover:bg-gray-200 transition z-10 hidden md:flex group-hover:flex">›</button>
+
+                            <img id="mainImage" src="${produtoAtual.image}" alt="${produtoAtual.name}" class="w-full h-[450px] object-cover mix-blend-multiply">
+                        </div>
+
+                        <div class="bg-black text-white flex justify-between items-center px-6 py-4 font-bold text-lg md:text-xl rounded-none shadow-md">
+                            <div class="flex items-center gap-2">
+                                <span class="text-2xl">⏱️</span> 
+                                <span class="text-sm md:text-base leading-tight">Oferta de<br>Início de Ano</span>
+                            </div>
+                            <div class="font-black tracking-widest" id="countdownTimer">21 : 46 : 04</div>
+                        </div>
+
+                        <div class="grid grid-cols-4 gap-2 mt-2">
+                            <img onclick="mudarImagem(this.src)" src="${produtoAtual.image}" class="w-full h-24 object-cover border-2 border-black cursor-pointer bg-gray-100 mix-blend-multiply">
+                            <img onclick="mudarImagem(this.src)" src="${produtoAtual.image}" class="w-full h-24 object-cover border border-gray-200 cursor-pointer hover:border-black bg-gray-100 mix-blend-multiply filter brightness-90">
+                            <img onclick="mudarImagem(this.src)" src="${produtoAtual.image}" class="w-full h-24 object-cover border border-gray-200 cursor-pointer hover:border-black bg-gray-100 mix-blend-multiply filter contrast-125 grayscale-[20%]">
+                            <img onclick="mudarImagem(this.src)" src="${produtoAtual.image}" class="w-full h-24 object-cover border border-gray-200 cursor-pointer hover:border-black bg-gray-100 mix-blend-multiply filter sepia-[30%]">
+                        </div>
+                    </div>
+
+                    <div class="w-full lg:w-1/2 flex flex-col">
+                        <h1 class="text-2xl md:text-3xl font-black text-gray-900 leading-tight mb-2">${produtoAtual.name} | Fanáticos FC</h1>
+                        
+                        <div class="flex items-end gap-3 mb-1">
+                            <p class="text-xl font-bold text-gray-500 line-through">R$ ${precoFalso.toFixed(2).replace('.', ',')}</p>
+                            <p class="text-3xl font-black text-gray-900">R$ ${precoPix.toFixed(2).replace('.', ',')}</p>
+                        </div>
+                        <p class="text-sm text-gray-500 font-bold mb-6">ou 12x de R$ ${parcela.toFixed(2).replace('.', ',')}</p>
+
+                        <a href="#" class="flex items-center gap-2 text-gray-700 font-bold underline hover:text-black mb-6 w-fit">
+                            <span>📏</span> Tabela de medidas
+                        </a>
+
+                        <div class="mb-6">
+                            <div class="flex flex-wrap gap-2" id="sizeContainer">
+                                <button onclick="selecionarTamanho('P')" class="size-btn border border-gray-300 w-12 h-10 font-bold text-sm text-gray-700 hover:border-black transition">P</button>
+                                <button onclick="selecionarTamanho('M')" class="size-btn border border-gray-300 w-12 h-10 font-bold text-sm text-gray-700 hover:border-black transition">M</button>
+                                <button onclick="selecionarTamanho('G')" class="size-btn border border-gray-300 w-12 h-10 font-bold text-sm text-gray-700 hover:border-black transition">G</button>
+                                <button onclick="selecionarTamanho('GG')" class="size-btn border border-gray-300 w-12 h-10 font-bold text-sm text-gray-700 hover:border-black transition">GG</button>
+                                <button onclick="selecionarTamanho('2GG')" class="size-btn border border-gray-300 w-14 h-10 font-bold text-sm text-gray-700 hover:border-black transition">2GG</button>
+                                <button onclick="selecionarTamanho('3GG')" class="size-btn border border-gray-300 w-14 h-10 font-bold text-sm text-gray-700 hover:border-black transition">3GG</button>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2 mb-4">
+                            <button id="btnSemPers" onclick="togglePersonalizacao(false)" class="w-1/2 border border-black bg-black text-white font-bold py-3 text-sm transition">Sem Personalização</button>
+                            <button id="btnComPers" onclick="togglePersonalizacao(true)" class="w-1/2 border border-gray-300 bg-white text-gray-600 font-bold py-3 text-sm hover:border-black transition">Personalizar</button>
+                        </div>
+
+                        <div id="camposPersonalizacao" class="hidden flex-col gap-4 mb-4 bg-gray-50 p-4 border border-gray-200 rounded">
+                            <div class="flex flex-col">
+                                <label class="text-xs font-bold text-gray-500 uppercase mb-1">Nome nas costas</label>
+                                <input type="text" id="customName" placeholder="Ex: GABIGOL" class="border border-gray-300 p-2 uppercase outline-none focus:border-black">
+                            </div>
+                            <div class="flex flex-col">
+                                <label class="text-xs font-bold text-gray-500 uppercase mb-1">Número</label>
+                                <input type="number" id="customNumber" placeholder="Ex: 10" class="border border-gray-300 p-2 outline-none focus:border-black w-24">
+                            </div>
+                        </div>
+
+                        <p class="text-red-600 font-bold text-sm mb-6 flex items-center gap-2">
+                            <span class="w-3 h-3 bg-red-500 rounded-full animate-pulse"></span> Últimas 3 unidades restantes em promoção
+                        </p>
+
+                        <button onclick="adicionarAoCarrinho()" class="w-full bg-[#1a1a1a] hover:bg-black text-white font-black uppercase tracking-wider py-4 rounded shadow-lg transition transform hover:-translate-y-1 flex justify-center items-center gap-2 mb-8">
+                            <span class="text-xl">🛒</span> ADICIONAR AO CARRINHO
+                        </button>
+
+                        <div class="border-t border-gray-200">
+                            <button onclick="toggleAccordion('descProduto')" class="w-full flex justify-between items-center py-4 font-black text-gray-800 uppercase">
+                                DESCRIÇÃO DO PRODUTO <span id="icon-descProduto" class="text-xl">+</span>
+                            </button>
+                            <div id="descProduto" class="hidden pb-4 text-sm text-gray-600 font-medium">
+                                ${produtoAtual.description || 'Manto de alta qualidade, tecido tailandês 1:1 super respirável e confortável.'}
+                            </div>
+                        </div>
+
+                        <div class="border-t border-b border-gray-200">
+                            <button onclick="toggleAccordion('qualProduto')" class="w-full flex justify-between items-center py-4 font-black text-gray-800 uppercase">
+                                QUALIDADE DO PRODUTO <span id="icon-qualProduto" class="text-xl">+</span>
+                            </button>
+                            <div id="qualProduto" class="hidden pb-4 text-sm text-gray-600 font-medium">
+                                Bordados de alta definição, etiquetas originais e costura reforçada. Garantia de satisfação ou seu dinheiro de volta!
+                            </div>
+                        </div>
+
+                    </div>
+                `;
+
+                iniciarCronometro();
+
+            } catch (erro) {
+                console.error(erro);
+                document.getElementById('productContainer').innerHTML = '<p class="text-red-500 font-bold w-full text-center">Erro crítico ao carregar.</p>';
+            }
+        }
+
+        // --- Funções Interativas da Página ---
+
+        function mudarImagem(src) {
+            document.getElementById('mainImage').src = src;
+            // Limpa a borda preta de todas as miniaturas
+            const miniaturas = document.querySelectorAll('.grid img');
+            miniaturas.forEach(img => {
+                img.classList.remove('border-2', 'border-black');
+                img.classList.add('border', 'border-gray-200');
+            });
+            // Bota borda preta na que clicou
+            event.target.classList.remove('border', 'border-gray-200');
+            event.target.classList.add('border-2', 'border-black');
+        }
+
+        function selecionarTamanho(tamanho) {
+            tamanhoSelecionado = tamanho;
+            const botoes = document.querySelectorAll('.size-btn');
+            botoes.forEach(btn => {
+                btn.classList.remove('bg-black', 'text-white');
+                btn.classList.add('text-gray-700');
+            });
+            event.target.classList.remove('text-gray-700');
+            event.target.classList.add('bg-black', 'text-white');
+        }
+
+        function togglePersonalizacao(querPers) {
+            querPersonalizar = querPers;
+            const btnSem = document.getElementById('btnSemPers');
+            const btnCom = document.getElementById('btnComPers');
+            const campos = document.getElementById('camposPersonalizacao');
+
+            if (querPersonalizar) {
+                btnCom.classList.add('bg-black', 'text-white', 'border-black');
+                btnCom.classList.remove('bg-white', 'text-gray-600');
+                btnSem.classList.remove('bg-black', 'text-white', 'border-black');
+                btnSem.classList.add('bg-white', 'text-gray-600');
+                campos.classList.remove('hidden');
+                campos.classList.add('flex');
+            } else {
+                btnSem.classList.add('bg-black', 'text-white', 'border-black');
+                btnSem.classList.remove('bg-white', 'text-gray-600');
+                btnCom.classList.remove('bg-black', 'text-white', 'border-black');
+                btnCom.classList.add('bg-white', 'text-gray-600');
+                campos.classList.add('hidden');
+                campos.classList.remove('flex');
+            }
+        }
+
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            const icon = document.getElementById(`icon-${id}`);
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.innerText = '−';
+            } else {
+                content.classList.add('hidden');
+                icon.innerText = '+';
+            }
+        }
+
+        // Reloginho decrescente animado
+        function iniciarCronometro() {
+            let tempo = (21 * 3600) + (46 * 60) + 4; // 21h46m04s em segundos
+            setInterval(() => {
+                tempo--;
+                let h = Math.floor(tempo / 3600);
+                let m = Math.floor((tempo % 3600) / 60);
+                let s = tempo % 60;
+                document.getElementById('countdownTimer').innerText = 
+                    `${h.toString().padStart(2, '0')} : ${m.toString().padStart(2, '0')} : ${s.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        // ========================================================
+        // ADICIONAR AO CARRINHO (ENVIANDO PRO BANCO NOVO!)
+        // ========================================================
+        async function adicionarAoCarrinho() {
+            if (!tamanhoSelecionado) {
+                alert('⚠️ Por favor, selecione um tamanho antes de adicionar ao carrinho!');
+                return;
+            }
+
+            const token = localStorage.getItem('tokenFanaticos');
+            if (!token) {
+                alert('⚠️ Você precisa fazer login para adicionar itens ao carrinho!');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            let nomePers = '';
+            let numPers = '';
+            
+            if (querPersonalizar) {
+                nomePers = document.getElementById('customName').value.trim().toUpperCase();
+                numPers = document.getElementById('customNumber').value.trim();
+                if (!nomePers) {
+                    alert('⚠️ Escreva o nome para a personalização ou escolha "Sem Personalização".');
+                    return;
+                }
+            }
+
+            try {
+                const resposta = await fetch('http://localhost:3000/cart/items', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        productId: produtoAtual.id,
+                        qty: 1,
+                        size: tamanhoSelecionado,
+                        custom_name: nomePers,
+                        custom_number: numPers
+                    })
+                });
+
+                const dados = await resposta.json();
+
+                if (resposta.ok) {
+                    alert('✅ Manto adicionado ao carrinho com sucesso!');
+                    atualizarContadorCarrinho();
+                    window.scrollTo(0,0); // Joga a tela pro topo para ele ver a bolinha
+                } else {
+                    alert('Erro: ' + dados.error);
+                }
+            } catch (erro) {
+                alert('Erro na conexão com o servidor.');
+            }
+        }
+
+        // Inicia
+        verificarLogin();
+        carregarProduto();
+        atualizarContadorCarrinho();
+    </script>
+</body>
+</html>

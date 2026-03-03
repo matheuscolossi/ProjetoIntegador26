@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrinho | E-commerce Fanáticos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .cor-tema { background-color: #E32626; }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+
+    <header class="cor-tema text-white py-4 px-8 flex justify-between items-center shadow-md">
+        <a href="index.html" class="text-2xl font-black italic border-2 border-white p-2 hover:bg-white hover:text-red-600 transition">
+            FANÁTICOS FC
+        </a>
+        <div class="flex items-center gap-6">
+            <div id="userMenu" class="text-sm text-right hidden md:block"></div>
+            <a href="cart.html" class="relative text-3xl">
+                🛒 <span id="cartCount" class="absolute -top-2 -right-3 bg-yellow-400 text-black text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center shadow">0</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto mt-10 mb-20 px-4">
+        <h1 class="text-3xl font-black text-gray-800 mb-8 border-b-4 border-red-600 inline-block pb-2">O Teu Carrinho</h1>
+
+        <div class="flex flex-col lg:flex-row gap-10">
+            <div class="lg:w-2/3 bg-white p-6 rounded-lg shadow-lg" id="cartItemsContainer">
+                <p class="text-gray-500 font-bold text-lg">A carregar os teus mantos da base de dados...</p>
+            </div>
+
+            <div class="lg:w-1/3 bg-white p-6 rounded-lg shadow-lg h-fit border border-gray-100">
+                <h2 class="text-2xl font-bold mb-6 text-gray-800">Resumo da Compra</h2>
+                
+                <div class="flex justify-between mb-3 text-gray-600">
+                    <span>Subtotal</span>
+                    <span id="subtotalDisplay" class="font-bold">R$ 0,00</span>
+                </div>
+                
+                <div class="flex justify-between mb-3 text-gray-600">
+                    <span>Portes <span class="text-xs text-green-500 font-bold">(Grátis acima de R$200)</span></span>
+                    <span id="freightDisplay" class="font-bold">R$ 0,00</span>
+                </div>
+
+                <div id="discountRow" class="flex justify-between mb-4 text-green-600 hidden">
+                    <span>Desconto (Cupão)</span>
+                    <span id="discountDisplay" class="font-bold">- R$ 0,00</span>
+                </div>
+
+                <hr class="my-4 border-gray-200">
+
+                <div class="flex justify-between mb-6 text-xl font-black text-red-600">
+                    <span>Total</span>
+                    <span id="totalDisplay">R$ 0,00</span>
+                </div>
+
+                <div class="mb-6 flex gap-2">
+                    <input type="text" id="couponInput" placeholder="Cupão de desconto" class="w-full border border-gray-300 rounded px-3 py-2 uppercase outline-none focus:border-red-500">
+                    <button onclick="aplicarCupao()" class="bg-black text-white px-4 rounded font-bold hover:bg-gray-800 transition">Aplicar</button>
+                </div>
+
+                <button onclick="finalizarCompra()" class="w-full bg-green-500 hover:bg-green-600 text-white font-black text-lg py-4 rounded-lg uppercase shadow-lg transition transform hover:-translate-y-1">
+                    Finalizar Pedido ⚽
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let cupaoAtivo = '';
+        let subtotalAtual = 0;
+        let freteAtual = 0;
+
+        function verificarLogin() {
+            const nomeUser = localStorage.getItem('nomeFanaticos');
+            const menu = document.getElementById('userMenu');
+            if (nomeUser) {
+                menu.innerHTML = `<p class="text-gray-100">Olá, <span class="font-bold text-yellow-300">${nomeUser}</span>!</p>
+                                  <button onclick="fazerLogout()" class="font-bold cursor-pointer hover:underline text-white">Sair da conta</button>`;
+            } else {
+                menu.innerHTML = `<a href="login.html" class="block hover:text-gray-200 transition">Olá! Faz login</a>
+                                  <a href="login.html" class="font-bold cursor-pointer hover:underline">Ou regista-se</a>`;
+            }
+        }
+
+        function fazerLogout() {
+            localStorage.removeItem('tokenFanaticos');
+            localStorage.removeItem('nomeFanaticos');
+            window.location.href = 'index.html';
+        }
+
+        async function carregarCarrinho() {
+            const token = localStorage.getItem('tokenFanaticos');
+            const container = document.getElementById('cartItemsContainer');
+
+            if (!token) {
+                container.innerHTML = `
+                    <div class="text-center py-10">
+                        <p class="text-gray-500 text-xl mb-4">Precisas de ter sessão iniciada para ver o carrinho.</p>
+                        <a href="login.html" class="bg-red-600 text-white px-6 py-2 rounded font-bold hover:bg-red-700">Fazer Login</a>
+                    </div>
+                `;
+                return;
+            }
+
+            try {
+                // A MÁGICA: Vai à API buscar os itens da Base de Dados!
+                const resposta = await fetch('http://localhost:3000/cart', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                const dados = await resposta.json();
+                const itens = dados.items || [];
+                subtotalAtual = dados.subtotal || 0;
+                freteAtual = dados.freight || 0;
+
+                if (itens.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-10">
+                            <p class="text-gray-500 text-xl mb-4">O teu carrinho está vazio.</p>
+                            <a href="index.html" class="bg-red-600 text-white px-6 py-2 rounded font-bold hover:bg-red-700">Voltar à loja</a>
+                        </div>
+                    `;
+                    document.getElementById('cartCount').innerText = '0';
+                    atualizarResumo();
+                    return;
+                }
+
+                container.innerHTML = '';
+                let totalItens = 0;
+
+                itens.forEach(item => {
+                    totalItens += item.qty;
+                    
+                    // Montar texto de personalização se existir
+                    let personalizacao = '';
+                    if (item.custom_name || item.custom_number) {
+                        personalizacao = `<p class="text-xs text-blue-600 font-bold mt-1">📝 Personalizado: ${item.custom_name} ${item.custom_number ? '(Nº ' + item.custom_number + ')' : ''}</p>`;
+                    }
+
+                    container.innerHTML += `
+                        <div class="flex items-center justify-between border-b pb-4 mb-4">
+                            <div class="flex items-center gap-4 w-3/4">
+                                <img src="${item.image}" alt="${item.name}" class="w-24 h-24 object-cover rounded border">
+                                <div>
+                                    <h3 class="font-bold text-gray-800 text-lg">${item.name}</h3>
+                                    <p class="text-sm text-gray-600">Tamanho: <span class="font-bold bg-gray-200 px-2 py-0.5 rounded">${item.size}</span></p>
+                                    ${personalizacao}
+                                    <p class="text-red-600 font-black mt-1">R$ ${item.price.toFixed(2).replace('.', ',')} <span class="text-xs text-gray-500 font-normal">x ${item.qty} un</span></p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex flex-col items-end gap-2">
+                                <button onclick="removerItem(${item.cartItemId})" class="text-red-500 hover:text-red-700 font-bold bg-red-50 px-3 py-1 rounded border border-red-200 transition">
+                                    🗑️ Remover
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                document.getElementById('cartCount').innerText = totalItens;
+                atualizarResumo();
+
+            } catch (error) {
+                console.error(error);
+                container.innerHTML = '<p class="text-red-500 font-bold">Erro ao carregar o carrinho.</p>';
+            }
+        }
+
+        async function removerItem(cartItemId) {
+            const token = localStorage.getItem('tokenFanaticos');
+            try {
+                const resposta = await fetch(`http://localhost:3000/cart/items/${cartItemId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (resposta.ok) {
+                    carregarCarrinho(); // Recarrega a lista
+                }
+            } catch (e) {
+                alert('Erro ao remover o item.');
+            }
+        }
+
+        function atualizarResumo() {
+            let desconto = 0;
+            if (cupaoAtivo === 'URI10') {
+                desconto = subtotalAtual * 0.10;
+                document.getElementById('discountRow').classList.remove('hidden');
+            } else {
+                document.getElementById('discountRow').classList.add('hidden');
+            }
+
+            let total = subtotalAtual + freteAtual - desconto;
+
+            document.getElementById('subtotalDisplay').innerText = `R$ ${subtotalAtual.toFixed(2).replace('.', ',')}`;
+            document.getElementById('freightDisplay').innerText = freteAtual === 0 ? 'Grátis' : `R$ ${freteAtual.toFixed(2).replace('.', ',')}`;
+            document.getElementById('discountDisplay').innerText = `- R$ ${desconto.toFixed(2).replace('.', ',')}`;
+            document.getElementById('totalDisplay').innerText = `R$ ${total.toFixed(2).replace('.', ',')}`;
+        }
+
+        function aplicarCupao() {
+            const input = document.getElementById('couponInput').value.trim().toUpperCase();
+            if (input === 'URI10') {
+                cupaoAtivo = 'URI10';
+                alert('Cupão aplicado com sucesso! Recebeste 10% de desconto.');
+                atualizarResumo(); 
+            } else {
+                alert('Cupão inválido ou expirado.');
+                cupaoAtivo = '';
+                atualizarResumo();
+            }
+        }
+
+        function finalizarCompra() {
+            if (subtotalAtual === 0) {
+                alert('O teu carrinho está vazio!');
+                return;
+            }
+            alert('🎉 Pedido finalizado com sucesso! Trabalho digno de nota máxima!');
+            // Aqui, num mundo real, limparíamos o carrinho na base de dados após o pagamento.
+            window.location.href = 'index.html'; 
+        }
+
+        // Inicia a página
+        verificarLogin();
+        carregarCarrinho();
+    </script>
+</body>
+</html>

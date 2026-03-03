@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Admin | Fanáticos FC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>.cor-tema { background-color: #E32626; }</style>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-100 font-sans">
+    <header class="bg-gray-900 text-white py-4 px-8 flex justify-between items-center shadow-lg border-b-4 border-red-600">
+        <div class="flex items-center gap-4">
+            <span class="text-3xl">⚙️</span>
+            <div><h1 class="text-xl font-black italic tracking-widest text-white">FANÁTICOS FC</h1><p class="text-xs text-red-500 font-bold uppercase tracking-widest">Painel Admin</p></div>
+        </div>
+        <div class="flex items-center gap-6">
+            <a href="index.html" class="text-sm font-bold text-gray-400 hover:text-white transition underline">Voltar para a Loja</a>
+            <button onclick="fazerLogout()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded font-bold text-sm transition">Sair do Painel</button>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto mt-8 mb-20 px-4 flex flex-col lg:flex-row gap-8">
+        <div class="w-full lg:w-1/3">
+            <div class="bg-white p-6 rounded-lg shadow-md border border-gray-200 sticky top-8">
+                <h2 id="tituloForm" class="text-xl font-black text-gray-800 mb-6 uppercase border-b-2 border-gray-100 pb-2">➕ Cadastrar Novo Manto</h2>
+                <form id="formProduto" onsubmit="salvarProduto(event)" class="flex flex-col gap-4">
+                    <input type="hidden" id="editProdutoId" value="">
+                    
+                    <div class="flex flex-col">
+                        <label class="text-xs font-bold text-gray-500 uppercase mb-1">Nome do Produto</label>
+                        <input type="text" id="addNome" required placeholder="Ex: Camisa Real Madrid" class="border border-gray-300 rounded px-3 py-2 outline-none focus:border-red-500 text-sm font-semibold">
+                    </div>
+
+                    <div class="flex gap-4">
+                        <div class="flex flex-col w-1/2">
+                            <label class="text-xs font-bold text-gray-500 uppercase mb-1">Preço (R$)</label>
+                            <input type="number" id="addPreco" step="0.01" required placeholder="149.90" class="border border-gray-300 rounded px-3 py-2 outline-none focus:border-red-500 text-sm font-semibold">
+                        </div>
+                        <div class="flex flex-col w-1/2">
+                            <label class="text-xs font-bold text-gray-500 uppercase mb-1">Categoria</label>
+                            <select id="addCategoria" required class="border border-gray-300 rounded px-3 py-2 outline-none focus:border-red-500 text-sm font-semibold">
+                                <option value="Lançamentos">Lançamentos</option>
+                                <option value="Brasileirão">Brasileirão</option>
+                                <option value="Internacionais">Internacionais</option>
+                                <option value="Seleções">Seleções</option>
+                                <option value="Retrô">Retrô</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <label class="text-xs font-bold text-gray-500 uppercase mt-2 border-t pt-4">Galeria de Fotos (Até 4 Imagens)</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="bg-gray-50 p-2 rounded border border-gray-200 flex flex-col items-center">
+                            <span class="text-[10px] font-bold text-gray-500 mb-1">FOTO 1 (CAPA) *</span>
+                            <input type="file" accept="image/*" onchange="previewFoto(event, 1)" class="text-[10px] w-full file:rounded file:border-0 file:bg-red-50 file:text-red-700 cursor-pointer">
+                            <input type="hidden" id="img1Base64">
+                            <img id="prev1" src="" class="hidden w-16 h-16 mt-2 object-cover rounded border border-gray-300">
+                        </div>
+                        <div class="bg-gray-50 p-2 rounded border border-gray-200 flex flex-col items-center">
+                            <span class="text-[10px] font-bold text-gray-500 mb-1">FOTO 2 (Costas)</span>
+                            <input type="file" accept="image/*" onchange="previewFoto(event, 2)" class="text-[10px] w-full file:rounded file:border-0 file:bg-gray-200 file:text-gray-700 cursor-pointer">
+                            <input type="hidden" id="img2Base64">
+                            <img id="prev2" src="" class="hidden w-16 h-16 mt-2 object-cover rounded border border-gray-300">
+                        </div>
+                        <div class="bg-gray-50 p-2 rounded border border-gray-200 flex flex-col items-center">
+                            <span class="text-[10px] font-bold text-gray-500 mb-1">FOTO 3 (Detalhe)</span>
+                            <input type="file" accept="image/*" onchange="previewFoto(event, 3)" class="text-[10px] w-full file:rounded file:border-0 file:bg-gray-200 file:text-gray-700 cursor-pointer">
+                            <input type="hidden" id="img3Base64">
+                            <img id="prev3" src="" class="hidden w-16 h-16 mt-2 object-cover rounded border border-gray-300">
+                        </div>
+                        <div class="bg-gray-50 p-2 rounded border border-gray-200 flex flex-col items-center">
+                            <span class="text-[10px] font-bold text-gray-500 mb-1">FOTO 4 (Detalhe)</span>
+                            <input type="file" accept="image/*" onchange="previewFoto(event, 4)" class="text-[10px] w-full file:rounded file:border-0 file:bg-gray-200 file:text-gray-700 cursor-pointer">
+                            <input type="hidden" id="img4Base64">
+                            <img id="prev4" src="" class="hidden w-16 h-16 mt-2 object-cover rounded border border-gray-300">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col mt-2">
+                        <label class="text-xs font-bold text-gray-500 uppercase mb-1">Descrição</label>
+                        <textarea id="addDesc" rows="2" required placeholder="Fale sobre a qualidade..." class="border border-gray-300 rounded px-3 py-2 outline-none focus:border-red-500 text-sm font-semibold resize-none"></textarea>
+                    </div>
+
+                    <div class="flex gap-2 mt-2">
+                        <button type="submit" id="btnSalvar" class="w-full bg-green-500 hover:bg-green-600 text-white font-black uppercase py-3 rounded shadow transition transform hover:-translate-y-1">Salvar Manto</button>
+                        <button type="button" id="btnCancelar" onclick="cancelarEdicao()" class="hidden w-1/3 bg-gray-400 hover:bg-gray-500 text-white font-black uppercase py-3 rounded shadow transition">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="w-full lg:w-2/3">
+            <div class="bg-white p-6 rounded-lg shadow-md border border-gray-200">
+                <div class="flex justify-between items-center mb-6 border-b-2 border-gray-100 pb-2">
+                    <h2 class="text-xl font-black text-gray-800 uppercase">📦 Estoque</h2>
+                    <span id="totalEstoque" class="bg-gray-800 text-white text-xs font-bold px-3 py-1 rounded-full">0 itens</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-100 text-gray-600 text-xs uppercase tracking-wider">
+                                <th class="p-3 rounded-tl-lg">Foto</th><th class="p-3">Produto</th><th class="p-3">Preço</th><th class="p-3">Categoria</th><th class="p-3 text-center rounded-tr-lg">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="listaEstoque" class="text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let estoqueGlobal = []; 
+        function verificarAdmin() { if (!localStorage.getItem('tokenFanaticos')) window.location.href = 'login.html'; }
+        function fazerLogout() { localStorage.removeItem('tokenFanaticos'); window.location.href = 'index.html'; }
+
+        // Processa o Upload de qualquer uma das 4 fotos
+        function previewFoto(event, num) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('img' + num + 'Base64').value = e.target.result;
+                const preview = document.getElementById('prev' + num);
+                preview.src = e.target.result;
+                preview.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function carregarEstoque() {
+            try {
+                const resposta = await fetch('http://localhost:3000/search?limit=100'); 
+                estoqueGlobal = await resposta.json();
+                const tbody = document.getElementById('listaEstoque');
+                document.getElementById('totalEstoque').innerText = `${estoqueGlobal.length} itens`;
+                tbody.innerHTML = '';
+                estoqueGlobal.reverse().forEach(p => { 
+                    tbody.innerHTML += `
+                        <tr class="border-b border-gray-100 hover:bg-gray-50">
+                            <td class="p-2"><img src="${p.image}" class="w-12 h-12 object-cover rounded border border-gray-200"></td>
+                            <td class="p-2 font-bold text-gray-700">${p.name}</td>
+                            <td class="p-2 text-green-600 font-black">R$ ${p.price.toFixed(2).replace('.', ',')}</td>
+                            <td class="p-2"><span class="bg-gray-200 text-gray-700 text-xs font-bold px-2 py-1 rounded">${p.category}</span></td>
+                            <td class="p-2 text-center flex justify-center gap-2 mt-2">
+                                <button onclick="prepararEdicao(${p.id})" class="text-blue-500 hover:bg-blue-50 px-2 py-1 rounded font-bold text-xs border border-transparent">✏️ Editar</button>
+                                <button onclick="deletarProduto(${p.id})" class="text-red-500 hover:bg-red-50 px-2 py-1 rounded font-bold text-xs border border-transparent">🗑️ Excluir</button>
+                            </td>
+                        </tr>`;
+                });
+            } catch (e) { console.error(e); }
+        }
+
+        async function salvarProduto(event) {
+            event.preventDefault(); 
+            const token = localStorage.getItem('tokenFanaticos');
+            const idEdicao = document.getElementById('editProdutoId').value; 
+            
+            const img1 = document.getElementById('img1Base64').value;
+            const img2 = document.getElementById('img2Base64').value;
+            const img3 = document.getElementById('img3Base64').value;
+            const img4 = document.getElementById('img4Base64').value;
+
+            if (!img1) return alert('⚠️ A Foto 1 (Capa) é obrigatória!');
+
+            const payload = {
+                name: document.getElementById('addNome').value,
+                price: parseFloat(document.getElementById('addPreco').value),
+                category: document.getElementById('addCategoria').value,
+                description: document.getElementById('addDesc').value,
+                image: img1, image2: img2, image3: img3, image4: img4
+            };
+
+            const url = idEdicao ? `http://localhost:3000/products/${idEdicao}` : 'http://localhost:3000/products';
+            
+            try {
+                const res = await fetch(url, {
+                    method: idEdicao ? 'PUT' : 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    alert(idEdicao ? '✅ Atualizado com sucesso!' : '✅ Adicionado!');
+                    cancelarEdicao(); carregarEstoque(); 
+                } else alert('Erro ao salvar.');
+            } catch (e) { alert('Erro na conexão.'); }
+        }
+
+        function prepararEdicao(id) {
+            const p = estoqueGlobal.find(p => p.id === id);
+            if(!p) return;
+            document.getElementById('editProdutoId').value = p.id;
+            document.getElementById('addNome').value = p.name;
+            document.getElementById('addPreco').value = p.price;
+            document.getElementById('addCategoria').value = p.category;
+            document.getElementById('addDesc').value = p.description;
+            
+            // Popula as 4 imagens
+            [1, 2, 3, 4].forEach(num => {
+                const fotoStr = num === 1 ? p.image : p['image' + num];
+                document.getElementById('img' + num + 'Base64').value = fotoStr || '';
+                if(fotoStr) {
+                    document.getElementById('prev' + num).src = fotoStr;
+                    document.getElementById('prev' + num).classList.remove('hidden');
+                } else {
+                    document.getElementById('prev' + num).classList.add('hidden');
+                }
+            });
+
+            document.getElementById('tituloForm').innerText = '✏️ Editando Manto';
+            document.getElementById('btnSalvar').innerText = 'Atualizar';
+            document.getElementById('btnCancelar').classList.remove('hidden');
+            window.scrollTo(0,0);
+        }
+
+        function cancelarEdicao() {
+            document.getElementById('formProduto').reset();
+            document.getElementById('editProdutoId').value = '';
+            [1, 2, 3, 4].forEach(num => {
+                document.getElementById('img' + num + 'Base64').value = '';
+                document.getElementById('prev' + num).classList.add('hidden');
+            });
+            document.getElementById('tituloForm').innerText = '➕ Cadastrar Manto';
+            document.getElementById('btnSalvar').innerText = 'Salvar Manto';
+            document.getElementById('btnCancelar').classList.add('hidden');
+        }
+
+        async function deletarProduto(id) {
+            if (!confirm ('🚨 APAGAR produto?')) return;
+            const token = localStorage.getItem('tokenFanaticos');
+            await fetch(`http://localhost:3000/products/${id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
+            carregarEstoque(); 
+        }
+
+        verificarAdmin(); carregarEstoque();
+    </script>
+</body>
+</html>

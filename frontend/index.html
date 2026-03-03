@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fanáticos | Mantos Tailandeses e Retrô</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .cor-tema { background-color: #E32626; } /* Vermelho Oficial */
+    </style>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-50 font-sans">
+
+   <div class="bg-blue-600 text-white text-xs md:text-sm font-black py-2 px-4 flex flex-wrap justify-center items-center gap-2 md:gap-6 uppercase tracking-wider text-center">
+        <span>🛡️ Garantia de até 7 dias para troca e devoluções!</span>
+    </div>
+    <header class="cor-tema text-white py-5 px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+        <a href="index.html" class="text-3xl font-black italic border-2 border-white p-2 hover:bg-white hover:text-red-600 transition tracking-tighter">
+            FANÁTICOS FC
+        </a>
+        
+        <div class="w-full md:w-1/2 relative text-black">
+            <input type="text" id="searchInput" placeholder="Pesquisar Produtos..." class="w-full py-3 px-4 rounded-md outline-none font-semibold">
+            <button onclick="buscarProdutos()" class="absolute right-3 top-3 font-bold text-gray-500 hover:text-red-600 transition">🔍</button>
+        </div>
+
+        <div class="flex items-center gap-6">
+            <div id="userMenu" class="text-sm text-right hidden md:block"></div>
+            <a href="cart.html" class="relative text-3xl hover:scale-110 transition">
+                🛒
+                <span id="cartCount" class="carrinho-pulsante absolute -top-2 -right-3 bg-yellow-400 text-black text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center shadow">0</span>
+            </a>
+        </div>
+    </header>
+
+    <nav class="bg-black text-gray-100 text-xs font-black flex justify-center flex-wrap gap-x-6 gap-y-0 px-4 uppercase shadow-xl relative z-50">
+        
+        <div class="group relative">
+            <a href="search.html?cat=Brasileirão" class="link-animado hover:text-yellow-400 transition py-4 flex items-center gap-1">
+                Brasileirão <span class="text-[9px] text-gray-400 group-hover:text-yellow-400">▼</span>
+            </a>
+            <div class="absolute left-0 top-full hidden group-hover:flex flex-col bg-white text-gray-700 shadow-2xl min-w-[220px] py-2 border-t-4 border-red-600 rounded-b font-bold text-sm">
+                <a href="search.html?query=Palmeiras" class="px-5 py-2 hover:bg-gray-100 hover:text-red-600 transition">Palmeiras</a>
+                <a href="search.html?query=Vasco" class="px-5 py-2 hover:bg-gray-100 hover:text-red-600 transition">Vasco da Gama</a>
+                <a href="search.html?query=Botafogo" class="px-5 py-2 hover:bg-gray-100 hover:text-red-600 transition">Botafogo</a>
+                <a href="search.html?query=Flamengo" class="px-5 py-2 hover:bg-gray-100 hover:text-red-600 transition">Flamengo</a>
+                <a href="search.html?query=São Paulo" class="px-5 py-2 hover:bg-gray-100 hover:text-red-600 transition">São Paulo</a>
+                <a href="search.html?cat=Brasileirão" class="px-5 py-2 font-black text-red-600 hover:bg-gray-50 transition border-t mt-1">VER TODOS</a>
+            </div>
+        </div>
+
+        <div class="group relative">
+            <a href="search.html?cat=Internacionais" class="link-animado hover:text-yellow-400 transition py-4 flex items-center gap-1">
+                Times Internacionais <span class="text-[9px] text-gray-400 group-hover:text-yellow-400">▼</span>
+            </a>
+            <div class="absolute left-0 top-full hidden group-hover:flex flex-col bg-white text-gray-700 shadow-2xl min-w-[220px] py-2 border-t-4 border-red-600 rounded-b font-bold text-sm">
+                <a href="search.html?query=Real Madrid" class="px-5 py-2 hover:bg-gray-100 hover:text-red-600 transition">Real Madrid</a>
+                <a href="search.html?query=Barcelona" class="px-5 py-2 hover:bg-gray-100 hover:text-red-600 transition">Barcelona</a>
+                <a href="search.html?query=Arsenal" class="px-5 py-2 hover:bg-gray-100 hover:text-red-600 transition">Arsenal</a>
+                <a href="search.html?query=Milan" class="px-5 py-2 hover:bg-gray-100 hover:text-red-600 transition">Milan / Inter</a>
+                <a href="search.html?cat=Internacionais" class="px-5 py-2 font-black text-red-600 hover:bg-gray-50 transition border-t mt-1">VER TODOS</a>
+            </div>
+        </div>
+
+        <div class="group relative">
+            <a href="search.html?cat=Seleções" class="link-animado hover:text-yellow-400 transition py-4 flex items-center gap-1">
+                Seleções <span class="text-[9px] text-gray-400 group-hover:text-yellow-400">▼</span>
+            </a>
+            <div class="absolute left-0 top-full hidden group-hover:flex flex-col bg-white text-gray-700 shadow-2xl min-w-[220px] py-2 border-t-4 border-red-600 rounded-b font-bold text-sm">
+                <a href="search.html?query=Brasil" class="px-5 py-2 hover:bg-gray-100 hover:text-red-600 transition">Brasil</a>
+                <a href="search.html?query=Argentina" class="px-5 py-2 hover:bg-gray-100 hover:text-red-600 transition">Argentina</a>
+                <a href="search.html?query=Alemanha" class="px-5 py-2 hover:bg-gray-100 hover:text-red-600 transition">Alemanha</a>
+                <a href="search.html?cat=Seleções" class="px-5 py-2 font-black text-red-600 hover:bg-gray-50 transition border-t mt-1">VER TODAS</a>
+            </div>
+        </div>
+
+        <a href="search.html?cat=Feminina" class="link-animado hover:text-yellow-400 transition py-4 block">Feminina</a>
+        <a href="search.html?cat=Kids" class="link-animado hover:text-yellow-400 transition py-4 block">Kids</a>
+        
+        <div class="group relative">
+            <a href="search.html?cat=NBA" class="link-animado hover:text-yellow-400 transition py-4 flex items-center gap-1">
+                NBA <span class="text-[9px] text-gray-400 group-hover:text-yellow-400">▼</span>
+            </a>
+            <div class="absolute left-0 top-full hidden group-hover:flex flex-col bg-white text-gray-700 shadow-2xl min-w-[200px] py-2 border-t-4 border-red-600 rounded-b font-bold text-sm">
+                <a href="search.html?query=Lakers" class="px-5 py-2 hover:bg-gray-100 hover:text-red-600 transition">Lakers</a>
+                <a href="search.html?query=Bulls" class="px-5 py-2 hover:bg-gray-100 hover:text-red-600 transition">Bulls</a>
+                <a href="search.html?cat=NBA" class="px-5 py-2 font-black text-red-600 hover:bg-gray-50 transition border-t mt-1">VER TODAS</a>
+            </div>
+        </div>
+
+        <a href="search.html?cat=Conjuntos" class="link-animado hover:text-yellow-400 transition py-4 block">Conjuntos</a>
+        <a href="search.html?cat=Retrô" class="link-animado text-yellow-400 hover:text-white transition py-4 block">Retrô</a>
+        <a href="search.html?cat=Player" class="link-animado hover:text-yellow-400 transition py-4 block">Player</a>
+        <a href="search.html?cat=Kits" class="link-animado hover:text-yellow-400 transition py-4 block">Kits</a>
+        <a href="search.html?cat=Meias" class="link-animado hover:text-yellow-400 transition py-4 block">Meias</a>
+        <a href="search.html?cat=Acessórios" class="link-animado hover:text-yellow-400 transition py-4 block">Acessórios</a>
+    </nav>
+
+  <section class="w-full relative group">
+        <div class="relative h-[250px] md:h-[400px] lg:h-[450px] overflow-hidden bg-gray-100 border-b border-gray-200">
+            
+            <div class="slide absolute inset-0 transition-opacity duration-1000 opacity-100 bg-center bg-cover bg-no-repeat" style="background-image: url('img/banner.png');">
+                <a href="search.html?cat=Lançamentos" class="absolute inset-0 z-10 w-full h-full cursor-pointer"></a>
+            </div>
+
+            <div class="slide absolute inset-0 transition-opacity duration-1000 opacity-0 bg-center bg-cover bg-no-repeat" style="background-image: url('img/banner2.png');">
+                <a href="search.html?cat=Seleções" class="absolute inset-0 z-10 w-full h-full cursor-pointer"></a>
+            </div>
+
+        </div>
+
+        <div class="absolute bottom-6 left-0 right-0 flex justify-center gap-3 z-20">
+            <button onclick="mudarSlide(0)" class="dot w-12 h-2 rounded-full bg-black opacity-80 shadow-md hover:opacity-100 transition shadow"></button>
+            <button onclick="mudarSlide(1)" class="dot w-12 h-2 rounded-full bg-white opacity-40 shadow-md hover:opacity-100 transition shadow"></button>
+        </div>
+    </section>
+    <div class="text-center mt-12 mb-8">
+        <h2 class="text-3xl font-black text-gray-800">Escolha seu time</h2>
+        <div class="w-16 h-1 bg-gray-800 mx-auto mt-2 mb-2"></div>
+        <p class="text-gray-500 text-sm font-bold">Carregue o amor pelo seu time no peito.</p>
+    </div>
+
+    <main class="max-w-7xl mx-auto mb-20 px-4">
+        <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+            <p class="col-span-full text-center text-gray-500 font-bold text-lg">Carregando o estoque...</p>
+        </div>
+    </main>
+
+    <script>
+        // ==========================================
+        // LÓGICA DO CARROSSEL
+        // ==========================================
+        let slideAtual = 0;
+        const slides = document.querySelectorAll('.slide');
+        const dots = document.querySelectorAll('.dot');
+        const totalSlides = slides.length;
+
+        function mostrarSlide(index) {
+            slides.forEach(slide => slide.classList.replace('opacity-100', 'opacity-0'));
+            dots.forEach(dot => dot.classList.replace('opacity-100', 'opacity-40'));
+
+            slideAtual = index;
+            if (slideAtual >= totalSlides) slideAtual = 0;
+            if (slideAtual < 0) slideAtual = totalSlides - 1;
+
+            slides[slideAtual].classList.replace('opacity-0', 'opacity-100');
+            dots[slideAtual].classList.replace('opacity-40', 'opacity-100');
+        }
+
+        function mudarSlide(index) {
+            mostrarSlide(index);
+            reiniciarIntervalo();
+        }
+
+        function proximoSlide() {
+            mostrarSlide(slideAtual + 1);
+        }
+
+        let slideInterval = setInterval(proximoSlide, 5000); 
+
+        function reiniciarIntervalo() {
+            clearInterval(slideInterval);
+            slideInterval = setInterval(proximoSlide, 5000);
+        }
+
+        // ==========================================
+        // RESTANTE DA LÓGICA
+        // ==========================================
+        function verificarLogin() {
+            const nomeUser = localStorage.getItem('nomeFanaticos');
+            const menu = document.getElementById('userMenu');
+            if (nomeUser) {
+                menu.innerHTML = `<p class="text-gray-100">Olá, <span class="font-bold text-yellow-300">${nomeUser}</span>!</p>
+                                  <button onclick="fazerLogout()" class="font-bold cursor-pointer hover:underline text-white">Sair da conta</button>`;
+            } else {
+                menu.innerHTML = `<div class="flex items-center gap-2">
+                                    <span class="text-2xl">👤</span>
+                                    <div class="text-left">
+                                        <a href="login.html" class="block hover:text-gray-200 transition font-bold leading-tight">Entrar</a>
+                                        <a href="login.html" class="text-xs text-gray-300 hover:underline leading-tight">Ou cadastre-se</a>
+                                    </div>
+                                  </div>`;
+            }
+        }
+
+        function fazerLogout() {
+            localStorage.removeItem('tokenFanaticos');
+            localStorage.removeItem('nomeFanaticos');
+            window.location.reload(); 
+        }
+
+        async function carregarProdutos() {
+            try {
+                const resposta = await fetch('http://localhost:3000/search');
+                const produtos = await resposta.json();
+                const grid = document.getElementById('productGrid');
+                grid.innerHTML = '';
+
+                const produtosHome = produtos.slice(0, 8);
+
+                produtosHome.forEach(produto => {
+                    grid.innerHTML += `
+                        <div class="card-manto bg-white p-4 rounded-lg shadow transition relative flex flex-col border border-gray-100">
+                            <span class="absolute top-2 left-2 bg-black text-white text-xs font-bold px-2 py-1 rounded shadow z-10">${produto.category}</span>
+                            <img src="${produto.image}" alt="${produto.name}" class="w-full h-64 object-cover rounded mb-4 bg-gray-200 border-b border-gray-300">
+                            <h4 class="text-sm text-gray-700 font-bold mb-2 flex-grow leading-snug">${produto.name}</h4>
+                            <p class="text-2xl font-black text-red-600 mb-4">R$ ${produto.price.toFixed(2).replace('.', ',')}</p>
+                            <a href="product.html?id=${produto.id}" class="text-center w-full bg-green-500 hover:bg-green-600 text-white font-black py-3 rounded uppercase text-sm shadow-md">
+                                Comprar 🛒
+                            </a>
+                        </div>
+                    `;
+                });
+            } catch (erro) {
+                document.getElementById('productGrid').innerHTML = '<p class="text-red-500 font-bold">Erro ao carregar o estoque.</p>';
+            }
+        }
+
+        async function atualizarContadorCarrinho() {
+            const token = localStorage.getItem('tokenFanaticos');
+            let totalItens = 0;
+            if (token) {
+                try {
+                    const resposta = await fetch('http://localhost:3000/cart', { headers: { 'Authorization': `Bearer ${token}` } });
+                    if (resposta.ok) {
+                        const dados = await resposta.json();
+                        totalItens = dados.items.reduce((total, item) => total + item.qty, 0);
+                    }
+                } catch (e) {}
+            }
+            document.getElementById('cartCount').innerText = totalItens;
+        }
+
+        function buscarProdutos() {
+            const query = document.getElementById('searchInput').value.trim();
+            if(query) window.location.href = `search.html?query=${encodeURIComponent(query)}`;
+        }
+
+        verificarLogin();
+        carregarProdutos();
+        atualizarContadorCarrinho();
+    </script>
+</body>
+</html>
