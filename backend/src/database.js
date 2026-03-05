@@ -10,17 +10,21 @@ db.serialize(() => {
     )`);
 
     // Tabela de Produtos AGORA COM 4 FOTOS!
-    db.run(`CREATE TABLE IF NOT EXISTS products (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT,
-        price REAL,
-        category TEXT,
-        image TEXT,
-        image2 TEXT,
-        image3 TEXT,
-        image4 TEXT,
-        description TEXT
-    )`);
+   // ... código anterior do database.js ...
+
+db.run(`CREATE TABLE IF NOT EXISTS products (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    price REAL NOT NULL,
+    category TEXT NOT NULL,
+    description TEXT,
+    image TEXT NOT NULL,
+    image2 TEXT, 
+    image3 TEXT, 
+    image4 TEXT
+)`);
+
+// ... resto do código ...
 
     db.run(`CREATE TABLE IF NOT EXISTS cart_items (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
