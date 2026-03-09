@@ -131,13 +131,23 @@
 
         async function carregarEstoque() {
             try {
-                const resposta = await fetch('http://localhost:3000/search?limit=100'); 
+                // Puxa tudo do banco para sabermos o total
+                const resposta = await fetch('http://localhost:3000/search?limit=1000'); 
                 estoqueGlobal = await resposta.json();
                 const tbody = document.getElementById('listaEstoque');
+                
+                // Mostra o número real lá em cima
                 document.getElementById('totalEstoque').innerText = `${estoqueGlobal.length} itens`;
-                tbody.innerHTML = '';
-                estoqueGlobal.reverse().forEach(p => { 
-                    tbody.innerHTML += `
+                
+                // MÁGICA DA OTIMIZAÇÃO: 
+                // Monta o visual na memória primeiro, em vez de forçar o navegador a desenhar linha por linha
+                let linhasHTML = '';
+                
+                // Pegamos apenas os 50 mais recentes para o navegador não travar com as fotos Base64 pesadas!
+                const produtosRecentes = estoqueGlobal.reverse().slice(0, 50);
+
+                produtosRecentes.forEach(p => { 
+                    linhasHTML += `
                         <tr class="border-b border-gray-100 hover:bg-gray-50">
                             <td class="p-2"><img src="${p.image}" class="w-12 h-12 object-cover rounded border border-gray-200"></td>
                             <td class="p-2 font-bold text-gray-700">${p.name}</td>
@@ -149,6 +159,10 @@
                             </td>
                         </tr>`;
                 });
+                
+                // Joga tudo na tela de uma vez só! (Super rápido)
+                tbody.innerHTML = linhasHTML;
+                
             } catch (e) { console.error(e); }
         }
 
@@ -180,11 +194,20 @@
                     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
                     body: JSON.stringify(payload)
                 });
+                
+                // MÁGICA ACONTECE AQUI: Tratamento avançado de resposta!
                 if (res.ok) {
                     alert(idEdicao ? '✅ Atualizado com sucesso!' : '✅ Adicionado!');
                     cancelarEdicao(); carregarEstoque(); 
-                } else alert('Erro ao salvar.');
-            } catch (e) { alert('Erro na conexão.'); }
+                } else {
+                    const erroServidor = await res.text();
+                    alert(`O Servidor recusou! Motivo: ${erroServidor}`);
+                    console.error("MOTIVO DA RECUSA:", erroServidor);
+                }
+            } catch (e) { 
+                alert(`O Servidor está desligado ou bloqueou o CORS: ${e.message}`); 
+                console.error("ERRO DE CONEXÃO:", e);
+            }
         }
 
         function prepararEdicao(id) {
